@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "https://ctgrievancelawyer.com/*"
+  to = "https://www.ctgrievancelawyer.com/:splat"
+  status = 301
+  force = true
