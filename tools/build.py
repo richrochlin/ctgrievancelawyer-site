@@ -378,7 +378,7 @@ page("trust-account-overdraft.html","CT Trust Account Overdraft Notice Lawyer | 
 
 # ---------------- How to respond guide
 HOWTO = [
- ("Read the complaint and calendar the deadline","Note the date on the letter from Statewide Bar Counsel and the response deadline. Ask for an extension in writing before it runs if you need one, rather than after."),
+ ("Read the complaint and calendar the deadline","Under Practice Book section 2-32 (a) (1), your response is due within 30 days of the date the notice was mailed to you, not the date you received it. Only the grievance panel can extend that time, for good cause, so ask in writing before the deadline runs."),
  ("Do not contact the complainant","Do not call, email or write to the person who filed the complaint about the grievance. It can look like retaliation or an attempt to get the complaint withdrawn."),
  ("Preserve and gather your records","Collect the client file, engagement letter, emails, texts, billing records and trust account records. The panel will expect documents, not recollection."),
  ("Identify the rules actually at issue","A grievance is decided under specific Rules of Professional Conduct. Map each allegation to the rule it implicates, and answer that question."),
@@ -392,6 +392,17 @@ howto_html = '<ol class="howto">' + "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" f
 hw = head("Guide","How to respond to a grievance complaint in Connecticut","Six steps for the first days after you receive a grievance, from a lawyer who read respondents' answers for six years on the Middlesex grievance panel.") + f'''
 <section class="band"><div class="wrap split wide"><div>
 {howto_html}
+<h2 style="margin-top:48px">What the rules say about the process</h2>
+<p>Practice Book section 2-32 sets out how a complaint moves after it is filed with Statewide Bar Counsel:</p>
+<ul>
+<li><strong>A late response is its own violation.</strong> Failing to respond on time is misconduct unless you show good cause (section 2-32 (a) (1)). Rule 8.1 of the Rules of Professional Conduct also bars knowingly failing to respond to a lawful demand for information from a disciplinary authority.</li>
+<li><strong>Some complaints are screened out early.</strong> Statewide Bar Counsel, with the committee chair or an attorney designee and a nonattorney member, has 14 days to decide whether to dismiss a complaint before it goes to a panel. If it is dismissed, you receive a copy of the complaint and the reasons, and the complainant has 14 days to appeal the dismissal (sections 2-32 (b) and (c)).</li>
+<li><strong>Fee disputes may go to arbitration.</strong> A complaint that alleges only a fee dispute may be stayed and referred to fee arbitration (section 2-32 (a) (3)).</li>
+<li><strong>The panel investigation is confidential</strong> unless you ask that it be public (section 2-32 (g)). You may ask the panel for a hearing, which it may hold for good cause (section 2-32 (h)).</li>
+<li><strong>The panel decides probable cause within 110 days</strong> of the date the complaint was referred to it, unless the Statewide Grievance Committee grants an extension of up to 30 days (sections 2-32 (i) and (j)). Your response and the complaint become part of the panel's record.</li>
+<li><strong>What happens next depends on that decision.</strong> If the panel finds no probable cause, the complaint is dismissed and that decision is final, unless the complaint alleges a crime. If it finds probable cause, the matter goes to the Statewide Grievance Committee, and the finding becomes a matter of public record (sections 2-32 (i) and (k)).</li>
+</ul>
+<p class="note">Sources: Connecticut Practice Book, official 2026 edition, published by the Connecticut Judicial Branch: <a href="https://www.jud.ct.gov/Publications/PracticeBook/PB.pdf#page=148">section 2-32, filing complaints against attorneys</a>; <a href="https://www.jud.ct.gov/Publications/PracticeBook/PB.pdf#page=73">Rule 8.1 of the Rules of Professional Conduct</a>. See also the <a href="https://www.jud.ct.gov/sgc/">Statewide Grievance Committee</a> on the Judicial Branch website. Last checked against the rules on December 19, 2026.</p>
 <p class="note">This guide is general information about the Connecticut grievance process, not legal advice about your matter.</p>
 </div><div class="panel"><p class="kicker">From the panel's side</p><h3>What persuades a grievance panel</h3>
 <p>A response that is complete, organized and documented, that takes the complaint seriously without conceding what is not true, and that shows the lawyer understands the rule at issue.</p>
@@ -401,7 +412,7 @@ hw = head("Guide","How to respond to a grievance complaint in Connecticut","Six 
 </div></div></section>
 {CTA}'''
 page("how-to-respond-to-a-grievance.html","How to Respond to a Grievance Complaint in Connecticut",
- "Got a grievance complaint? Six steps Connecticut lawyers should take in the first days, from a former Middlesex grievance panel member: deadlines, records and the written response.",
+ "Got a grievance complaint? Six steps for Connecticut lawyers, and what Practice Book 2-32 says about the 30-day response, confidentiality and probable cause.",
  "How to respond to a grievance", hw, [howto_schema])
 
 # ---------------- 404
