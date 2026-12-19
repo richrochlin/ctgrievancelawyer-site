@@ -58,6 +58,7 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <a class="brand" href="index.html"><b>{NAME}</b><small>Connecticut Grievance Defense</small></a>
 <nav class="main" id="mainnav" aria-label="Main">{nav}<a class="navcta" href="contact.html">Consultation</a></nav>
 <a class="phone" href="tel:{PHONE_TEL}"><small>Confidential line</small>{PHONE}</a>
+<a class="callm" href="tel:{PHONE_TEL}">Call</a>
 <button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>
 </div></header>
 <main>
@@ -262,7 +263,7 @@ proc = head("The process","The Connecticut attorney grievance process, step by s
 <section class="band stone"><div class="wrap"><p class="kicker">Four stages</p><h2>From complaint to courtroom</h2>{steps_dark}</div></section>
 <section class="band"><div class="wrap split wide"><div>
 <h2>Possible outcomes</h2>
-<div class="outcomes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="outcomes two">
 <div><h3>Dismissal</h3><p>The best result, available at the panel stage, at the reviewing committee and in court.</p></div>
 <div><h3>Conditions</h3><p>Continuing legal education, restitution, fee arbitration, audits, return of a file or treatment.</p></div>
 <div><h3>Reprimand</h3><p>A public finding of misconduct on your permanent record. More than three in five years requires a presentment.</p></div>

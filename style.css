@@ -54,8 +54,8 @@ nav.main a.navcta{display:none}
 .hero .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
 .creds{position:relative;background:var(--navy2);color:#dfe5ec;border-top:1px solid rgba(255,255,255,.08)}
 .creds .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.creds div{padding:28px 24px;border-left:1px solid rgba(255,255,255,.1)}
-.creds div:first-child{border-left:0;padding-left:0}
+.creds .wrap>div{padding:28px 24px;border-left:1px solid rgba(255,255,255,.1)}
+.creds .wrap>div:first-child{border-left:0;padding-left:0}
 .creds b{display:block;font:600 34px/1 var(--serif);color:#fff;margin-bottom:8px}
 .creds span{font-size:14px;line-height:1.45;color:#aeb9c6}
 
@@ -154,7 +154,7 @@ nav.main a.navcta{display:block;margin-top:18px;text-align:center;background:var
 .top.open .menu i:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 }
 @media(max-width:980px){
-.creds .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.creds div:nth-child(3){border-left:0;padding-left:0}
+.creds .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.creds .wrap>div:nth-child(3){border-left:0;padding-left:0}
 .services{grid-template-columns:minmax(0,1fr)}.services article,.services article+article{padding:32px 0;border-left:0}
 .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}.steps li::after{display:none}
 .outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -164,7 +164,7 @@ footer .wrap{grid-template-columns:1fr 1fr}
 @media(max-width:720px){
 .split,.split.wide{grid-template-columns:minmax(0,1fr)}
 .steps,.outcomes,.offices{grid-template-columns:minmax(0,1fr)}
-.creds .wrap{grid-template-columns:minmax(0,1fr)}.creds div{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.1)}
+.creds .wrap{grid-template-columns:minmax(0,1fr)}.creds .wrap>div{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.1)}
 .hero{min-height:auto}.hero::before{background:rgba(9,17,29,.82)}
 footer .wrap{grid-template-columns:minmax(0,1fr)}
 
@@ -177,3 +177,9 @@ ol.howto{list-style:none;padding:0;margin:0 0 32px;counter-reset:h}
 .howto li::before{counter-increment:h;content:counter(h);position:absolute;left:0;top:-4px;width:48px;height:48px;border:1px solid var(--gold);display:grid;place-items:center;font:600 24px/1 var(--serif);color:var(--accent)}
 .howto h3{font-size:25px}
 .howto p{color:var(--muted);margin:0}
+
+.outcomes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.callm{display:none}
+@media(max-width:1100px){.callm{display:inline-flex;align-items:center;margin-left:auto;background:var(--accent);color:#fff;text-decoration:none;font:600 14px/1 var(--sans);padding:12px 16px;border-radius:2px;white-space:nowrap}.brand{margin-right:0}}
+@media(max-width:720px){.outcomes.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){.brand small{display:none}}
