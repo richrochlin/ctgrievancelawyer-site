@@ -14,6 +14,8 @@ NAV = [("index.html","Home"),("grievance-complaint-defense.html","Grievance comp
        ("presentment-defense.html","Presentments"),("ct-grievance-process.html","The CT process"),
        ("about.html","About"),("faq.html","FAQ"),("contact.html","Contact")]
 
+import hashlib
+CSSV = hashlib.md5(open(os.path.join(OUT,'style.css'),'rb').read()).hexdigest()[:8]
 FOOTNAV = NAV[1:]
 TOPNAV = [("grievance-complaint-defense.html","Grievances"),("presentment-defense.html","Presentments"),("ct-grievance-process.html","The Process"),("about.html","About"),("faq.html","FAQ")]
 def page(fn, title, desc, h1crumb, body, schema=None):
@@ -43,17 +45,16 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <meta name="theme-color" content="#0e1b2c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={CSSV}">
 {ldtags}
 </head>
 <body>
-<header class="top{' over' if fn=='index.html' else ''}" id="top">
-<div class="util"><div class="wrap"><span>Confidential consultations for Connecticut lawyers</span><span>West Hartford &middot; Middletown &middot; Bristol</span><a href="tel:{PHONE_TEL}">{PHONE}</a></div></div>
-<div class="bar"><div class="wrap">
-<a class="brand" href="index.html"><span class="mono">R</span><span><b>{NAME}</b><small>Connecticut Grievance Defense</small></span></a>
-<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>
+<header class="top" id="top"><div class="wrap">
+<a class="brand" href="index.html"><b>{NAME}</b><small>Connecticut Grievance Defense</small></a>
 <nav class="main" id="mainnav" aria-label="Main">{nav}<a class="navcta" href="contact.html">Consultation</a></nav>
-</div></div></header>
+<a class="phone" href="tel:{PHONE_TEL}"><small>Confidential line</small>{PHONE}</a>
+<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>
+</div></header>
 <main>
 {body}
 </main>
@@ -64,7 +65,7 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <div><h4>Offices</h4>{offices}</div>
 <p class="legal">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>
 </div></footer>
-<script>(()=>{{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)}});const s=()=>h.classList.toggle('solid',scrollY>40);addEventListener('scroll',s,{{passive:true}});s();}})();</script>
+<script>(()=>{{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)}});}})();</script>
 </body>
 </html>'''
     open(os.path.join(OUT, fn), "w").write(html)
