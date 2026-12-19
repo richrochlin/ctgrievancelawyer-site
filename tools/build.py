@@ -15,8 +15,9 @@ NAV = [("index.html","Home"),("grievance-complaint-defense.html","Grievance comp
        ("about.html","About"),("faq.html","FAQ"),("contact.html","Contact")]
 
 FOOTNAV = NAV[1:]
+TOPNAV = [("grievance-complaint-defense.html","Grievances"),("presentment-defense.html","Presentments"),("ct-grievance-process.html","The Process"),("about.html","About"),("faq.html","FAQ")]
 def page(fn, title, desc, h1crumb, body, schema=None):
-    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{t}</a>' for h,t in NAV[1:])
+    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{t}</a>' for h,t in TOPNAV)
     canon = DOMAIN + "/" + ("" if fn=="index.html" else fn)
     crumbs = ""
     ld = []
@@ -46,11 +47,13 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 {ldtags}
 </head>
 <body>
-<header class="top"><div class="wrap">
-<a class="brand" href="index.html"><b>{NAME}</b><small>Connecticut Grievance Defense</small></a>
-<nav class="main" aria-label="Main">{nav}</nav>
-<a class="callbtn" href="tel:{PHONE_TEL}">{PHONE}</a>
-</div></header>
+<header class="top{' over' if fn=='index.html' else ''}" id="top">
+<div class="util"><div class="wrap"><span>Confidential consultations for Connecticut lawyers</span><span>West Hartford &middot; Middletown &middot; Bristol</span><a href="tel:{PHONE_TEL}">{PHONE}</a></div></div>
+<div class="bar"><div class="wrap">
+<a class="brand" href="index.html"><span class="mono">R</span><span><b>{NAME}</b><small>Connecticut Grievance Defense</small></span></a>
+<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>
+<nav class="main" id="mainnav" aria-label="Main">{nav}<a class="navcta" href="contact.html">Consultation</a></nav>
+</div></div></header>
 <main>
 {body}
 </main>
@@ -61,6 +64,7 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <div><h4>Offices</h4>{offices}</div>
 <p class="legal">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>
 </div></footer>
+<script>(()=>{{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)}});const s=()=>h.classList.toggle('solid',scrollY>40);addEventListener('scroll',s,{{passive:true}});s();}})();</script>
 </body>
 </html>'''
     open(os.path.join(OUT, fn), "w").write(html)
