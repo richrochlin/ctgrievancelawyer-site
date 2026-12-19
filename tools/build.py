@@ -14,53 +14,59 @@ NAV = [("index.html","Home"),("grievance-complaint-defense.html","Grievance comp
        ("presentment-defense.html","Presentments"),("ct-grievance-process.html","The CT process"),
        ("about.html","About"),("faq.html","FAQ"),("contact.html","Contact")]
 
+FOOTNAV = NAV[1:]
 def page(fn, title, desc, h1crumb, body, schema=None):
-    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{t}</a>' for h,t in NAV)
+    nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{t}</a>' for h,t in NAV[1:])
     canon = DOMAIN + "/" + ("" if fn=="index.html" else fn)
     crumbs = ""
     ld = []
     if fn != "index.html":
-        crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / {h1crumb}</nav>'
+        crumbs = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; {h1crumb}</nav>'
         ld.append({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
             {"@type":"ListItem","position":1,"name":"Home","item":DOMAIN+"/"},
             {"@type":"ListItem","position":2,"name":h1crumb,"item":canon}]})
     if schema: ld += schema
     ldtags = "".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in ld)
     body = body.replace("{CRUMBS}", crumbs)
+    offices = "".join(f'<p>{n}<br>{a}<br>{c}<br><a href="tel:{t}" style="display:inline">{ph}</a></p>' for n,a,c,ph,t in OFFICES_L)
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="claude:search" content="Draft website for a Connecticut lawyer who defends attorneys facing grievance complaints, reviewing committee hearings and presentments. Visitors read about the grievance process, the lawyer's background and request a confidential consultation. Deep blue law-firm style with a serif headline and a stepped illustration of the discipline process.">
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}">
+<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMAIN}/img/hero.jpg">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0e1b2c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 {ldtags}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="index.html">{NAME}<small>Connecticut attorney grievance defense</small></a>
+<a class="brand" href="index.html"><b>{NAME}</b><small>Connecticut Grievance Defense</small></a>
 <nav class="main" aria-label="Main">{nav}</nav>
+<a class="callbtn" href="tel:{PHONE_TEL}">{PHONE}</a>
 </div></header>
 <main>
 {body}
 </main>
-<footer class="band"><div class="wrap">
-<div><p><strong>{FIRM}</strong></p><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p></div>
-<div><p><strong>Offices</strong></p>{OFFICES}<p><a href="https://www.richrochlinlaw.com/">richrochlinlaw.com</a></p></div>
-<div><p><strong>Pages</strong></p>{"".join(f'<a href="{h}">{t}</a>' for h,t in NAV[1:])}</div>
-<p class="disclaimer">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>
+<footer><div class="wrap">
+<div><b class="f">{NAME}</b><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p><p>{FIRM}<br><a href="https://www.richrochlinlaw.com/" style="display:inline">richrochlinlaw.com</a></p></div>
+<div><h4>Practice</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[:3])}</div>
+<div><h4>Firm</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[3:])}<a href="tel:{PHONE_TEL}">{PHONE}</a></div>
+<div><h4>Offices</h4>{offices}</div>
+<p class="legal">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>
 </div></footer>
-<script>{{const f=document.getElementById('consult');if(f){{f.addEventListener('submit',e=>{{e.preventDefault();document.getElementById('sent').textContent='Thank you. In this draft the form is not connected yet; on the live site this goes straight to the office.';f.reset();}});}}}}</script>
 </body>
 </html>'''
     open(os.path.join(OUT, fn), "w").write(html)
+
+def head(kicker, h1, lead):
+    return f'<section class="pagehead"><div class="wrap">{{CRUMBS}}<p class="kicker">{kicker}</p><h1>{h1}</h1><p class="lead">{lead}</p></div></section>'
 
 HERO_SVG = '''<svg viewBox="0 0 560 400" role="img" aria-labelledby="ht">
 <title id="ht">The four stages of Connecticut attorney discipline, rising from a grievance complaint to a presentment in Superior Court</title>
@@ -128,144 +134,154 @@ person_schema = {"@context":"https://schema.org","@type":"Person","name":NAME,"j
   "description":"Connecticut trial lawyer with 26 years of practice and six years of service on the Middlesex grievance panel.","award":["Connecticut Super Lawyers 2020-2026","The Best Lawyers in America 2027, Family Law"],
   "knowsAbout":["Attorney grievance defense","Trial practice","Civil litigation"]}
 
-CTA = f'''<section class="band dark"><div class="wrap split">
-<div><h2>A grievance is a case. Defend it like one.</h2><p class="muted">Early, careful work at the panel stage is the best chance of ending a grievance before it becomes public. Call for a confidential consultation.</p></div>
-<div><p><a class="btn" href="contact.html">Request a confidential consultation</a></p><p>Or call <a href="tel:{PHONE_TEL}">{PHONE}</a></p></div>
+HAS_RICH = os.path.exists(os.path.join(OUT, "img", "rich.jpg"))
+PORTRAIT = '<div class="portrait"><img src="img/rich.jpg" alt="Attorney Rich Rochlin" width="800" height="1000" loading="lazy"></div>' if HAS_RICH else ''
+OFFICE_CARDS = '<div class="offices">' + "".join(f'<div><b>{n}</b><p>{a}<br>{c}<br><a href="tel:{t}">{ph}</a></p></div>' for n,a,c,ph,t in OFFICES_L) + '</div>'
+
+CTA = f'''<section class="band cta-band"><div class="wrap">
+<div><h2>A grievance is a case. Defend it like one.</h2><p>Confidential consultations for Connecticut lawyers. Call <a href="tel:{PHONE_TEL}">{PHONE}</a>.</p></div>
+<a class="btn" href="contact.html">Request a consultation</a>
 </div></section>'''
 
 # ---------------- Home
 cards = [
- ("grievance-complaint-defense.html","Grievance complaints","You have a complaint and a deadline. We build the written response, gather the records and prepare you for any panel hearing, with the aim of a no-probable-cause finding."),
- ("ct-grievance-process.html","Reviewing committee hearings","When probable cause is found, the hearing is a trial in all but name. We cross-examine, present witnesses and make the record you may need on appeal."),
- ("presentment-defense.html","Presentments and Superior Court discipline","Suspension and disbarment are decided by a judge. We defend presentments with full trial preparation, and negotiate when that serves you better."),
+ ("grievance-complaint-defense.html","Grievance complaints","You have a complaint and a deadline. We build the written response, gather the records and prepare you for any panel hearing, aiming for a no-probable-cause finding."),
+ ("ct-grievance-process.html","Reviewing committee hearings","Once probable cause is found, the hearing is a trial in all but name. We cross-examine, present witnesses and make the record you may need on appeal."),
+ ("presentment-defense.html","Presentments in Superior Court","Suspension and disbarment are decided by a judge. We defend presentments with full trial preparation, and negotiate when that serves you better."),
  ("contact.html","Trust account and overdraft inquiries","A bank-reported overdraft or record-keeping question can open a grievance. We help you answer quickly and fix the books before small problems grow."),
- ("contact.html","Reinstatement and conditions","Help meeting conditions on time, and representing lawyers seeking reinstatement after suspension."),
- ("contact.html","Ethics guidance before a grievance","Confidential advice when a client dispute, fee question or conflict looks like it may turn into a complaint."),
+ ("contact.html","Reinstatement and conditions","Help meeting conditions on time, and representation for lawyers seeking reinstatement after suspension."),
+ ("contact.html","Ethics counsel before a grievance","Confidential advice when a client dispute, fee question or conflict looks like it may turn into a complaint."),
 ]
-home = f'''<section class="hero band"><div class="wrap">
-<div><h1>Connecticut attorney grievance defense from a trial lawyer who sat on the panel</h1>
-<p class="lead">If you have been grieved, you need someone who knows how panel members read a file and who will defend your license like a trial. Rich Rochlin spent six years deciding grievance complaints on the Middlesex grievance panel and 26 years in practice, much of it in the courtroom.</p>
-<div class="cta"><a class="btn" href="contact.html">Confidential consultation</a><a class="btn ghost" href="ct-grievance-process.html">How the process works</a></div></div>
-<div>{HERO_SVG}</div>
+services = '<div class="services">' + "".join(f'<article><span class="n">{i+1:02d}</span><h3><a href="{h}">{t}</a></h3><p>{d}</p></article>' for i,(h,t,d) in enumerate(cards)) + '</div>'
+steps_dark = '<ol class="steps">' + "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a,b in STEPS) + "</ol>"
+
+meet_left = PORTRAIT if HAS_RICH else '<div class="panel"><p class="kicker">At a glance</p><p><strong>6 years</strong> on the Middlesex grievance panel</p><p><strong>26 years</strong> in practice</p><p><strong>Super Lawyers</strong> 2020 to 2026</p><p><strong>Best Lawyers</strong> 2027</p></div>'
+
+home = f'''<section class="hero"><div class="wrap">
+<p class="kicker">Connecticut attorney grievance defense</p>
+<h1>Your license. Defended by a trial lawyer who sat on the panel.</h1>
+<p class="lead">Rich Rochlin spent six years deciding grievance complaints on the Middlesex grievance panel and 26 years in practice, much of it in the courtroom. He knows how panel members read a file, and he defends lawyers like a trial.</p>
+<div class="cta"><a class="btn" href="contact.html">Confidential consultation</a><a class="btn ghost" href="ct-grievance-process.html">How the process works</a></div>
+</div></section>
+<section class="creds"><div class="wrap">
+<div><b>6 years</b><span>Middlesex judicial district grievance panel</span></div>
+<div><b>26 years</b><span>in practice, from Shipman &amp; Goodwin partner to trial counsel</span></div>
+<div><b>Super Lawyers</b><span>Connecticut Super Lawyers, 2020 to 2026</span></div>
+<div><b>Best Lawyers</b><span>The Best Lawyers in America, 2027</span></div>
 </div></section>
 <section class="band"><div class="wrap">
-<div class="facts"><div><b>6 years</b><span>on the Middlesex judicial district grievance panel, deciding probable cause</span></div>
-<div><b>26 years</b><span>of practice, from Shipman &amp; Goodwin partner to courtroom litigator</span></div>
-<div><b>Super Lawyers</b><span>Connecticut Super Lawyers 2020 to 2026; Best Lawyers in America 2027</span></div></div>
+<div class="split center"><div><p class="kicker">What we do</p><h2>Defense at every stage of Connecticut attorney discipline</h2></div>
+<p class="lead">From the first letter from Statewide Bar Counsel through a presentment in Superior Court, for Connecticut lawyers in every practice area.</p></div>
+{services}
 </div></section>
-<section class="band"><div class="wrap">
-<h2>Who we defend, and how</h2>
-<p>Connecticut lawyers in every practice area, at every stage of the discipline process: from the first letter from Statewide Bar Counsel through a presentment in Superior Court.</p>
-<div class="grid">{"".join(f'<div class="card"><h3><a href="{h}">{t}</a></h3><p>{d}</p></div>' for h,t,d in cards)}</div>
+<section class="band stone"><div class="wrap split center">
+<div>{meet_left}</div>
+<div><p class="kicker">Six years on the other side of the table</p>
+<h2>He has read the file the way the panel will.</h2>
+<p>As a member of the Middlesex grievance panel, Rich Rochlin reviewed complaints, read respondents' answers and voted on probable cause. He saw which responses close a file and which keep it open: the defensive tone that reads as evasive, the missing document that invites a hearing, the explanation that arrives too late.</p>
+<blockquote>Once probable cause is found, a grievance is litigation. It should be prepared like a trial.</blockquote>
+<p class="note">Attorney Rochlin no longer serves on a panel, has no influence over any panel or committee, and does not represent lawyers in matters he heard.</p>
+<p><a class="more" href="about.html">About Rich</a></p></div>
 </div></section>
-<section class="band panel"><div class="wrap split">
-<div><h2>Six years on the other side of the table</h2>
-<p>As a member of the Middlesex grievance panel, Rich Rochlin reviewed complaints, read respondents' answers and voted on probable cause. That experience shows which responses close a file and which keep it open: the defensive tone that reads as evasive, the missing document that invites a hearing, the explanation that arrives too late.</p>
-<p>He no longer serves on a panel, has no influence over any panel or committee, and does not represent lawyers in matters he heard. What he offers is judgment, earned on the panel, about what persuades.</p></div>
-<div><h2>A trial lawyer's defense</h2>
-<p>Once probable cause is found, a grievance becomes adversarial: Disciplinary Counsel presents evidence, witnesses testify and a record is made. Lawyers who treat that hearing as a conversation are often surprised by the result.</p>
-<p>Rich prepares a reviewing committee hearing or a presentment the way he prepares a trial: theory of the case, witness preparation, cross-examination, exhibits and a record built for appeal. Aggressive where it helps, measured where it persuades.</p></div>
+<section class="band dark"><div class="wrap">
+<div class="split center"><div><p class="kicker">The process</p><h2>How a Connecticut grievance moves</h2></div>
+<p class="lead">Four stages, each with its own decision-makers and its own chance to end the case. <a href="ct-grievance-process.html">Read the full guide</a>.</p></div>
+{steps_dark}
 </div></section>
-<section class="band"><div class="wrap split">
-<div><h2>How a Connecticut grievance moves</h2><p>Four stages, each with its own decision-makers and its own chance to end the case. <a href="ct-grievance-process.html">Read the full guide</a>.</p></div>
-<div>{steps_html}</div>
+<section class="band"><div class="wrap split wide">
+<div><p class="kicker">A trial lawyer's defense</p><h2>Aggressive where it helps. Measured where it persuades.</h2>
+<p>Once probable cause is found, Disciplinary Counsel presents evidence, witnesses testify and a record is made. Lawyers who treat that hearing as a conversation are often surprised by the result.</p>
+<ul class="checks"><li>Theory of the case, built from the first response</li><li>Witness preparation and cross-examination</li><li>Documents and exhibits that prove what happened</li><li>Mitigation presented as evidence, not apology</li><li>A record built for appeal</li></ul></div>
+<div><p class="kicker">Common questions</p>{faq_html(FAQ[:4])}<p style="margin-top:20px"><a class="more" href="faq.html">More questions and answers</a></p></div>
 </div></section>
-<section class="band panel"><div class="wrap"><h2>Common questions</h2>{faq_html(FAQ[:4])}<p style="margin-top:16px"><a href="faq.html">More questions and answers</a></p></div></section>
 {CTA}'''
 page("index.html","Connecticut Grievance Defense Lawyer | Attorney Discipline Defense | Rich Rochlin",
  "Connecticut attorney grievance defense from a trial lawyer who served six years on the Middlesex grievance panel. Defending lawyers before grievance panels, the Statewide Grievance Committee and in presentments.",
  "Home", home, [org_schema])
 
 # ---------------- Grievance complaint defense
-gc = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<h1>Defending a grievance complaint in Connecticut</h1>
-<p class="lead">The written response to a grievance complaint is usually the first, and sometimes the only, thing the grievance panel reads about you. It should be written by someone who has read hundreds of them from the panel's side.</p>
-<div class="split" style="margin-top:28px"><div>
+gc = head("Grievance complaints","Defending a grievance complaint in Connecticut","The written response is usually the first, and sometimes the only, thing the grievance panel reads about you. It should be written by someone who has read hundreds of them from the panel's side.") + f'''
+<section class="band"><div class="wrap split wide"><div>
 <h2>What happens when you are grieved</h2>
 <p>Statewide Bar Counsel sends you the complaint and refers it to the grievance panel for the judicial district. You have a short deadline, usually 30 days, to file a written response, and the panel then decides whether there is probable cause that you violated the Rules of Professional Conduct.</p>
 <p>If the panel finds no probable cause, the complaint is dismissed and, unless the complaint alleged a crime, that decision is final. If it finds probable cause, the matter goes to a public hearing before a reviewing committee of the Statewide Grievance Committee.</p>
-<h2>What we do</h2>
-<ul><li>Review the complaint, your file and the rules actually at issue</li>
+<h2 style="margin-top:48px">What we do</h2>
+<ul class="checks"><li>Review the complaint, your file and the rules actually at issue</li>
 <li>Assemble the documents, emails and billing records the panel will want to see</li>
 <li>Write a response that answers every allegation, plainly and completely</li>
 <li>Prepare you for any panel hearing or interview with grievance counsel</li>
-<li>Advise on fee disputes, file returns and other issues that can be resolved early</li></ul>
-</div><div class="card">
-<h2>Mistakes panels see every month</h2>
+<li>Resolve fee disputes, file returns and other issues early where possible</li></ul>
+</div><div class="panel">
+<p class="kicker">From the panel's side</p><h3>Mistakes panels see every month</h3>
 <p><strong>Attacking the complainant.</strong> Panels notice tone. Anger at a former client reads as the problem, not the defense.</p>
 <p><strong>Answering only part of the complaint.</strong> An allegation left unanswered looks conceded.</p>
 <p><strong>Missing the deadline.</strong> Late or missing responses can lead to their own findings.</p>
 <p><strong>Over-explaining.</strong> Long narratives bury the documents that prove you were right.</p>
 <p><strong>Ignoring the rule.</strong> The question is whether a specific rule was violated, not whether the client was unhappy.</p>
-</div></div></div></section>
+</div></div></section>
 {CTA}'''
 page("grievance-complaint-defense.html","Grievance Complaint Defense for Connecticut Attorneys | Rich Rochlin",
  "Received a grievance complaint in Connecticut? A former grievance panel member and trial lawyer prepares your response and defends you before the grievance panel.",
  "Grievance complaints", gc)
 
 # ---------------- Presentment
-pr = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<h1>Presentment defense in Connecticut Superior Court</h1>
-<p class="lead">A presentment puts your license before a Superior Court judge, who can suspend or disbar you. It is a trial, and it needs a trial lawyer.</p>
-<div class="split" style="margin-top:28px"><div>
+pr = head("Presentments","Presentment defense in Connecticut Superior Court","A presentment puts your license before a Superior Court judge, who can suspend or disbar you. It is a trial, and it needs a trial lawyer.") + f'''
+<section class="band"><div class="wrap split"><div>
 <h2>How a presentment starts</h2>
 <p>The Statewide Grievance Committee may direct Disciplinary Counsel to file a presentment when it finds misconduct by clear and convincing evidence and believes the court should impose discipline more serious than the committee can. A presentment also follows when a lawyer receives more than three reprimands in five years, and can follow a failure to meet a condition on time.</p>
 <p>The court holds a hearing and may dismiss the complaint or impose any discipline it considers appropriate to protect the public, including reprimand, suspension or disbarment, with or without conditions.</p>
 </div><div>
 <h2>How we defend it</h2>
-<ul><li>Full review of the grievance record and the committee's findings</li>
+<ul class="checks"><li>Full review of the grievance record and the committee's findings</li>
 <li>Discovery and investigation, including witnesses Disciplinary Counsel did not call</li>
-<li>Expert and character evidence, and mitigation presented as evidence rather than as pleas</li>
+<li>Expert and character evidence, and mitigation presented as evidence</li>
 <li>Cross-examination of complainants and other witnesses</li>
 <li>Negotiated resolutions where they protect your practice better than a hearing</li>
 <li>Preserving the record for appeal</li></ul>
-</div></div></div></section>
+</div></div></section>
 {CTA}'''
 page("presentment-defense.html","Presentment Defense Lawyer in Connecticut | Suspension and Disbarment Defense",
  "Defense of Connecticut attorneys facing presentment in Superior Court, where suspension or disbarment is possible. Trial-tested representation from a former grievance panel member.",
  "Presentments", pr)
 
 # ---------------- Process guide
-proc = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<h1>The Connecticut attorney grievance process, step by step</h1>
-<p class="lead">A plain-language guide for lawyers who have been grieved, written by a lawyer who served on a grievance panel. It describes the usual path under the Connecticut Practice Book; your matter may differ.</p>
-<div class="split" style="margin-top:28px"><div>{steps_html}</div>
-<div class="card"><h2>Who decides what</h2>
+proc = head("The process","The Connecticut attorney grievance process, step by step","A plain-language guide for lawyers who have been grieved, written by a lawyer who served on a grievance panel. It describes the usual path under the Connecticut Practice Book; your matter may differ.") + f'''
+<section class="band stone"><div class="wrap"><p class="kicker">Four stages</p><h2>From complaint to courtroom</h2>{steps_dark}</div></section>
+<section class="band"><div class="wrap split wide"><div>
+<h2>Possible outcomes</h2>
+<div class="outcomes" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div><h3>Dismissal</h3><p>The best result, available at the panel stage, at the reviewing committee and in court.</p></div>
+<div><h3>Conditions</h3><p>Continuing legal education, restitution, fee arbitration, audits, return of a file or treatment.</p></div>
+<div><h3>Reprimand</h3><p>A public finding of misconduct on your permanent record. More than three in five years requires a presentment.</p></div>
+<div><h3>Presentment</h3><p>Referral to the Superior Court, which may impose any discipline up to disbarment.</p></div>
+</div></div>
+<div class="panel"><p class="kicker">Who decides what</p>
 <p><strong>Statewide Bar Counsel</strong> screens new complaints and refers them to a grievance panel or recommends dismissal.</p>
 <p><strong>Local grievance panels</strong>, one for each judicial district, investigate and decide probable cause. Each has two lawyers and one non-lawyer, none with an office in that district.</p>
 <p><strong>The Statewide Grievance Committee</strong> hears probable cause matters through reviewing committees of two lawyers and one non-lawyer.</p>
 <p><strong>The Office of Chief Disciplinary Counsel</strong> presents cases at reviewing committee hearings and prosecutes presentments.</p>
-<p><strong>The Superior Court</strong> hears presentments and alone can suspend or disbar.</p></div></div>
-<h2 style="margin-top:40px">Possible outcomes</h2>
-<div class="grid">
-<div class="card"><h3>Dismissal</h3><p>The best result, available at the panel stage, at the reviewing committee and in court.</p></div>
-<div class="card"><h3>Conditions</h3><p>Continuing legal education, restitution, fee arbitration, audits, return of a file or treatment, often alongside a reprimand.</p></div>
-<div class="card"><h3>Reprimand</h3><p>A public finding of misconduct on your permanent record. More than three in five years requires a presentment.</p></div>
-<div class="card"><h3>Presentment</h3><p>Referral to the Superior Court, which may impose any discipline up to disbarment.</p></div>
-</div>
-<p class="note" style="margin-top:20px">Sources: Connecticut Judicial Branch, Statewide Grievance Committee FAQ; Connecticut Practice Book chapter 2.</p>
-</div></section>
+<p><strong>The Superior Court</strong> hears presentments and alone can suspend or disbar.</p></div>
+</div><div class="wrap"><p class="note" style="margin-top:32px">Sources: Connecticut Judicial Branch, Statewide Grievance Committee FAQ; Connecticut Practice Book chapter 2.</p></div></section>
 {CTA}'''
 page("ct-grievance-process.html","Connecticut Attorney Grievance Process Explained | Probable Cause to Presentment",
  "How a Connecticut attorney grievance works: Statewide Bar Counsel, local grievance panels, probable cause, reviewing committee hearings, reprimands and presentments.",
  "The CT grievance process", proc)
 
 # ---------------- About
-about = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<div class="split"><div>
-<h1>Rich Rochlin</h1>
-<p class="lead">Trial lawyer. Former Middlesex grievance panel member. Counsel to lawyers whose licenses are on the line.</p>
+about = head("About","Rich Rochlin","Trial lawyer. Former Middlesex grievance panel member. Counsel to lawyers whose licenses are on the line.") + f'''
+<section class="band"><div class="wrap split wide"><div>
 <p>Rich Rochlin has practiced law in Connecticut for 26 years. He began in large-firm practice at Bingham McCutchen and Dechert, and became a partner at Shipman &amp; Goodwin in its Corporate Trust and Commercial Finance groups. He then founded Rich Rochlin Law Group, where he has handled complex civil litigation, business disputes and contested family cases, and served as local counsel to the New York Yankees in a case against the State of Connecticut.</p>
 <p>For six years he served on the Middlesex judicial district grievance panel, reviewing complaints against lawyers, reading their responses and deciding whether there was probable cause of misconduct. He saw what good lawyers get wrong when they are suddenly the respondent, and what persuades a panel to close a file.</p>
+<blockquote>Good lawyers get grieved. What matters is how the first response is written, and who is ready if it goes to a hearing.</blockquote>
 <p>He has been appointed a special master by the Hartford Superior Court, Family Division, has taught continuing legal education programs for the Connecticut Bar Association, and instructs other lawyers through the Hartford County Bar Association.</p>
 <p>His grievance defense practice brings those experiences together: an insider's understanding of the process and a trial lawyer's willingness to fight when a case has to be tried.</p>
-</div><div class="card">
-<h2>Background</h2>
-<p><strong>Grievance panel:</strong> six years, Middlesex judicial district grievance panel</p>
+</div><div>{PORTRAIT}
+<div class="panel" style="margin-top:{'48px' if HAS_RICH else '0'}"><p class="kicker">Background</p>
+<p><strong>Grievance panel:</strong> six years, Middlesex judicial district</p>
 <p><strong>Practice:</strong> 26 years; founder, Rich Rochlin Law Group, LLC; former partner, Shipman &amp; Goodwin LLP</p>
-<p><strong>Super Lawyers:</strong> Connecticut Super Lawyers, 2020 to 2026; Connecticut Rising Stars, 2010 to 2015</p>
+<p><strong>Super Lawyers:</strong> Connecticut Super Lawyers, 2020 to 2026; Rising Stars, 2010 to 2015</p>
 <p><strong>Best Lawyers:</strong> The Best Lawyers in America, 2027, Family Law</p>
-<p><strong>Court appointments:</strong> Special master, Hartford Superior Court, Family Division</p>
+<p><strong>Court appointment:</strong> Special master, Hartford Superior Court, Family Division</p>
 <p><strong>Teaching:</strong> CLE programs for the Connecticut Bar Association; Hartford County Bar Association instructor</p>
 </div></div></div></section>
 {CTA}'''
@@ -274,28 +290,23 @@ page("about.html","About Rich Rochlin | Connecticut Grievance Defense and Trial 
  "About", about, [person_schema])
 
 # ---------------- FAQ
-faqp = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<h1>Connecticut grievance questions, answered</h1>
-<p class="lead">Straight answers to what lawyers ask in the first call after being grieved.</p>
-{faq_html(FAQ)}
-</div></section>
+faqp = head("FAQ","Connecticut grievance questions, answered","Straight answers to what lawyers ask in the first call after being grieved.") + f'''
+<section class="band"><div class="wrap" style="max-width:920px">{faq_html(FAQ)}</div></section>
 {CTA}'''
 page("faq.html","Connecticut Attorney Grievance FAQ | What to Do When You Are Grieved",
  "Answers for Connecticut lawyers facing a grievance: first steps, confidentiality, possible discipline, presentments and why panel experience matters.",
  "FAQ", faqp, [faq_schema])
 
 # ---------------- Contact
-contact = f'''<section class="band"><div class="wrap">{{CRUMBS}}
-<div class="split"><div>
-<h1>Request a confidential consultation</h1>
-<p class="lead">Call <a href="tel:{PHONE_TEL}">{PHONE}</a>, or request a call back and we will reach you, usually the same business day.</p>
-<p>Please do not include details of the complaint here. We will discuss them by phone, where the conversation is confidential.</p>
-<h2 style="margin-top:28px">Offices</h2>{OFFICES}<p class="note">Contacting this office does not create an attorney-client relationship.</p>
-</div><div>
-<div class="card"><h2>Talk to Rich today</h2>
-<p><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a></p>
-<p><a class="btn ghost" href="https://intaker.com/richrochlin/main">Request a call back online</a></p>
-<p class="note">The online request goes to the Rich Rochlin Law Group intake team. Share only your name and number; we will discuss the details by phone.</p></div></div></div></div></section>'''
+contact = head("Contact","Request a confidential consultation",f"Call {PHONE}, or request a call back and we will reach you, usually the same business day.") + f'''
+<section class="band"><div class="wrap split wide"><div>
+<h2>Talk to Rich today</h2>
+<p>Please do not send details of the complaint online. We will discuss them by phone, where the conversation is confidential.</p>
+<p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:28px"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="https://intaker.com/richrochlin/main">Request a call back online</a></p>
+<p class="note">The online request goes to the Rich Rochlin Law Group intake team. Share only your name and number. Contacting this office does not create an attorney-client relationship.</p>
+</div><div class="panel"><p class="kicker">If you were just grieved</p>
+<ul class="checks"><li>Note your response deadline</li><li>Do not contact the complainant</li><li>Preserve the file, emails and billing records</li><li>Do not file a response before getting advice</li></ul></div></div>
+<div class="wrap" style="margin-top:72px"><p class="kicker">Offices</p>{OFFICE_CARDS}</div></section>'''
 page("contact.html","Contact a Connecticut Grievance Defense Lawyer | Confidential Consultation",
  "Request a confidential consultation about a Connecticut grievance complaint, reviewing committee hearing or presentment.",
  "Contact", contact)
