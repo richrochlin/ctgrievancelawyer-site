@@ -16,6 +16,10 @@ NAV = [("index.html","Home"),("grievance-complaint-defense.html","Grievance comp
        ("ct-grievance-process.html","The CT grievance process"),("faq.html","FAQ"),("about.html","About"),("contact.html","Contact")]
 
 import hashlib
+FONTS_URL = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,500&display=swap"
+FONT_LINK = f'<link href="{FONTS_URL}" rel="stylesheet">'
+# Home page loads fonts without blocking first paint (kept from the live site)
+FONT_LINK_ASYNC = f'<link href="{FONTS_URL}" rel="stylesheet" media="print" onload="this.media=\'all\'">\n  <noscript>{FONT_LINK}</noscript>'
 CSSV = hashlib.md5(open(os.path.join(OUT,'style.css'),'rb').read()).hexdigest()[:8]
 FOOTNAV = NAV[1:]
 TOPNAV = [("grievance-complaint-defense.html","Grievances"),("presentment-defense.html","Presentments"),("ct-grievance-process.html","The Process"),("about.html","About"),("faq.html","FAQ")]
@@ -45,11 +49,10 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{desc}"><meta name="twitter:image" content="{DOMAIN}/img/share.jpg">
 <meta name="geo.region" content="US-CT">{'<meta name="google-site-verification" content="leGTScp9_Dg78jGHP7dIliTYwz16ifFyOdU0pQoDyKs">' if fn=='index.html' else ''}
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-{'<link rel="preload" as="image" href="img/hero.jpg" fetchpriority="high">' if fn=='index.html' else ''}
 <meta name="robots" content="{"noindex,follow" if fn=="404.html" else "index,follow,max-image-preview:large"}">{'<base href="/">' if fn=="404.html" else ""}
-<meta name="theme-color" content="#0e1b2c">
+<meta name="theme-color" content="#1e2225">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+{FONT_LINK if fn!="index.html" else FONT_LINK_ASYNC}
 <link rel="stylesheet" href="style.css?v={CSSV}">
 {ldtags}
 </head>
@@ -167,13 +170,16 @@ cards = [
 services = '<div class="services">' + "".join(f'<article><span class="n">{i+1:02d}</span><h3><a href="{h}">{t}</a></h3><p>{d}</p></article>' for i,(h,t,d) in enumerate(cards)) + '</div>'
 steps_dark = '<ol class="steps">' + "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a,b in STEPS) + "</ol>"
 
+# Decorative "case file" card for the home hero. aria-hidden: it repeats the four stages described in full below.
+DOCKET = '<div class="docket" aria-hidden="true"><p class="tab">Confidential file</p><p class="re">In re: Grievance complaint</p><ol>' + "".join(f'<li><span>Stage {i+1}</span>{a}</li>' for i,(a,b) in enumerate(STEPS)) + '</ol><p class="stamp">Response due</p><p class="foot">The written response is often the only thing the panel reads.</p></div>'
 meet_left = PORTRAIT if HAS_RICH else '<div class="panel"><p class="kicker">At a glance</p><p><strong>6 years</strong> on the Middlesex grievance panel</p><p><strong>26 years</strong> in practice</p><p><strong>Super Lawyers</strong> 2020 to 2026</p><p><strong>Best Lawyers</strong> 2027</p></div>'
 
-home = f'''<section class="hero"><div class="wrap">
+home = f'''<section class="hero"><div class="wrap"><div class="hero-copy">
 <h1 class="kicker">Connecticut attorney grievance defense lawyer</h1>
 <p class="h1">Your license. Defended by a trial lawyer who sat on the panel.</p>
 <p class="lead">Rich Rochlin spent six years deciding grievance complaints on the Middlesex grievance panel and 26 years in practice, much of it in the courtroom. He knows how panel members read a file, and he defends lawyers like a trial.</p>
 <div class="cta"><a class="btn" href="contact.html">Confidential consultation</a><a class="btn ghost" href="ct-grievance-process.html">How the process works</a></div>
+</div>{DOCKET}
 </div></section>
 <section class="creds"><div class="wrap">
 <div><b>6 years</b><span>Middlesex judicial district grievance panel</span></div>
