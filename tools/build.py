@@ -15,15 +15,20 @@ NAV = [("index.html","Home"),("grievance-complaint-defense.html","Grievance comp
        ("trust-account-overdraft.html","Trust account overdrafts"),("how-to-respond-to-a-grievance.html","How to respond to a grievance"),
        ("ct-grievance-process.html","The CT grievance process"),("faq.html","FAQ"),("about.html","About"),("contact.html","Contact")]
 
+# Landing pages: in the sitemap, not in the menus
+LANDING = [("just-grieved.html","Just received a grievance")]
+
 import hashlib
 FONTS_URL = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,500&display=swap"
 FONT_LINK = f'<link href="{FONTS_URL}" rel="stylesheet">'
 # Home page loads fonts without blocking first paint (kept from the live site)
 FONT_LINK_ASYNC = f'<link href="{FONTS_URL}" rel="stylesheet" media="print" onload="this.media=\'all\'">\n  <noscript>{FONT_LINK}</noscript>'
 CSSV = hashlib.md5(open(os.path.join(OUT,'style.css'),'rb').read()).hexdigest()[:8]
+LANDING_CSS = '\n<link rel="stylesheet" href="landing.css?v=' + hashlib.md5(open(os.path.join(OUT,'landing.css'),'rb').read()).hexdigest()[:8] + '">'
 FOOTNAV = NAV[1:]
 TOPNAV = [("grievance-complaint-defense.html","Grievances"),("presentment-defense.html","Presentments"),("ct-grievance-process.html","The Process"),("about.html","About"),("faq.html","FAQ")]
-def page(fn, title, desc, h1crumb, body, schema=None):
+def page(fn, title, desc, h1crumb, body, schema=None, landing=False):
+    # landing=True: no site menu and a short footer, so the page asks for one thing
     nav = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h==fn else ""}>{t}</a>' for h,t in TOPNAV)
     canon = DOMAIN + "/" + ("" if fn=="index.html" else fn)
     crumbs = ""
@@ -37,6 +42,17 @@ def page(fn, title, desc, h1crumb, body, schema=None):
     ldtags = "".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in ld)
     body = body.replace("{CRUMBS}", crumbs)
     offices = "".join(f'<p>{n}<br>{a}<br>{c}<br><a href="tel:{t}" style="display:inline">{ph}</a></p>' for n,a,c,ph,t in OFFICES_L)
+    legal = f'''<p class="legal">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>'''
+    menu_nav = f'''<nav class="main" id="mainnav" aria-label="Main">{nav}<a class="navcta" href="contact.html">Consultation</a></nav>''' if not landing else ""
+    menu_btn = '''<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>''' if not landing else ""
+    menu_js = '''<script>(()=>{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)});})();</script>''' if not landing else ""
+    footer = f'''<footer><div class="wrap">
+<div><b class="f">{NAME}</b><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p><p>{FIRM}<br><a href="https://www.richrochlinlaw.com/" style="display:inline">richrochlinlaw.com</a></p></div>
+<div><h4>Defense</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[:4])}</div>
+<div><h4>Guides</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[4:7])}<h4 style="margin-top:28px">Firm</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[7:])}</div>
+<div><h4>Offices</h4>{offices}</div>
+{legal}
+</div></footer>''' if not landing else f'''<footer class="lp-foot"><div class="wrap"><p>{FIRM}, 10 N Main St #3, West Hartford, CT 06107. <a href="tel:{PHONE_TEL}">{PHONE}</a></p><p><a href="index.html">{DOMAIN.replace("https://www.","")}</a></p>{legal}</div></footer>'''
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,28 +69,22 @@ def page(fn, title, desc, h1crumb, body, schema=None):
 <meta name="theme-color" content="#1e2225">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {FONT_LINK if fn!="index.html" else FONT_LINK_ASYNC}
-<link rel="stylesheet" href="style.css?v={CSSV}">
+<link rel="stylesheet" href="style.css?v={CSSV}">{LANDING_CSS if landing else ""}
 {ldtags}
 </head>
-<body>
+<body{' class="lp"' if landing else ''}>
 <header class="top" id="top"><div class="wrap">
 <a class="brand" href="index.html"><b>{NAME}</b><small>Connecticut Grievance Defense</small></a>
-<nav class="main" id="mainnav" aria-label="Main">{nav}<a class="navcta" href="contact.html">Consultation</a></nav>
+{menu_nav}
 <a class="phone" href="tel:{PHONE_TEL}"><small>Confidential line</small>{PHONE}</a>
 <a class="callm" href="tel:{PHONE_TEL}">Call</a>
-<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>
+{menu_btn}
 </div></header>
 <main>
 {body}
 </main>
-<footer><div class="wrap">
-<div><b class="f">{NAME}</b><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p><p>{FIRM}<br><a href="https://www.richrochlinlaw.com/" style="display:inline">richrochlinlaw.com</a></p></div>
-<div><h4>Defense</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[:4])}</div>
-<div><h4>Guides</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[4:7])}<h4 style="margin-top:28px">Firm</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[7:])}</div>
-<div><h4>Offices</h4>{offices}</div>
-<p class="legal">Attorney advertising. This website is general information about the Connecticut attorney discipline process and is not legal advice. Contacting this office does not create an attorney-client relationship. Prior results do not guarantee a similar outcome. Best Lawyers and Super Lawyers recognitions are awarded by those organizations; see their websites for selection methodology. Attorney Rochlin does not represent attorneys in any matter in which he participated as a member of a grievance panel.</p>
-</div></footer>
-<script>(()=>{{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)}});}})();</script>
+{footer}
+{menu_js}
 </body>
 </html>'''
     open(os.path.join(OUT, fn), "w").write(html)
@@ -421,13 +431,68 @@ page("how-to-respond-to-a-grievance.html","How to Respond to a Grievance Complai
  "Got a grievance complaint? Six steps for Connecticut lawyers, and what Practice Book 2-32 says about the 30-day response, confidentiality and probable cause.",
  "How to respond to a grievance", hw, [howto_schema])
 
+# ---------------- Landing page: just received a grievance
+# Sorts out which letter arrived and gets the reader on the phone. The step-by-step response guide stays on
+# how-to-respond-to-a-grievance.html; link to it rather than repeating it here.
+PB = "https://www.jud.ct.gov/Publications/PracticeBook/PB.pdf#page="
+LETTERS = [
+ ("A complaint sent to a grievance panel","Someone has filed a complaint and the panel wants your written answer. This is the letter most lawyers mean when they say they have been grieved.","Your response is due within 30 days of the date the notice was mailed.","Practice Book 2-32 (a) (1)"),
+ ("A dismissal from Statewide Bar Counsel","The complaint was screened out before it reached a panel. Keep the letter: the person who filed it can still appeal.","The complainant has 14 days from the mailing of the notice to appeal.","Practice Book 2-32 (c)"),
+ ("An overdraft or records request","Your bank reported an overdraft on a trust account. This is not yet a grievance, and the explanation you give can decide whether it becomes one. <a href=\"trust-account-overdraft.html\">More on overdraft letters</a>.","Use the date in the letter. Not responding is grounds for Disciplinary Counsel to seek an interim suspension.","Practice Book 2-28 (h)"),
+ ("A finding of probable cause","The panel has finished and the case is going forward. The finding is public, and so is the hearing that follows. <a href=\"reviewing-committee-hearing.html\">More on these hearings</a>.","Start preparing for the hearing now.","Practice Book 2-32 (k) and 2-35 (g)"),
+ ("A presentment complaint","Disciplinary Counsel has sued in Superior Court, where a judge can suspend or disbar. <a href=\"presentment-defense.html\">More on presentments</a>.","The rule calls for a hearing within 60 days of the date the complaint was filed with the court.","Practice Book 2-47 (a)"),
+]
+letters_html = '<ul class="paths">' + "".join(f'<li{" class=\"main\"" if i==0 else ""}><h3>{a}</h3><p>{b}</p><p class="when">{c}<span class="cite">{d}</span></p></li>' for i,(a,b,c,d) in enumerate(LETTERS)) + '</ul>'
+LP_FAQ = [
+ ("Will anyone find out about this?","The panel's investigation is confidential unless you ask for it to be public. That changes if the panel finds probable cause: the finding is a public record, and the hearing after it is public (Practice Book 2-32 (g) and (k), 2-35 (g))."),
+ ("Can I get more time to respond?","Sometimes. Only the grievance panel can extend the 30 days, and only for good cause. A late response is itself misconduct unless you show good cause, so ask before the deadline passes (Practice Book 2-32 (a) (1))."),
+ ("Can I use my client's file to defend myself?","Yes, within limits. Rule 1.6 (d) lets a lawyer reveal client information to respond to allegations in a proceeding about the lawyer's representation of that client. The commentary says to disclose no more than you reasonably believe necessary, so decide what goes in before you attach the whole file."),
+ ("The person who filed it is still my client. What now?","Raise this first when you call. Whether you can stay in the case, and what you can say to the client in the meantime, depends on the facts and on any court dates coming up."),
+]
+jg = f'''<section class="lp-hero"><div class="wrap"><div>
+<h1>Just received a Connecticut grievance?</h1>
+<p class="lead">Talk to a lawyer before you answer it. Rich Rochlin sat on the Middlesex grievance panel for six years, reading responses like the one you are about to write. He now defends Connecticut lawyers.</p>
+<div class="lp-act"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="contact.html">Request a call back</a></div>
+<p class="note">The call is confidential. Please do not send details of the complaint online.</p>
+</div><div class="lp-clock"><b>30</b><p class="unit">days to respond</p><p>If a complaint was sent to a grievance panel, the time runs from the date the notice was mailed to you, not the date you opened it.</p><p>Find the mailing date before you call. <a href="{PB}148">Practice Book 2-32 (a) (1)</a></p></div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>Which letter did you get?</h2>
+<p class="lead">Connecticut lawyers use the word grievance for several different letters. Each has its own clock.</p>
+{letters_html}
+</div></section>
+<section class="band stone"><div class="wrap split">
+<div><h2>What can wait until we talk</h2>
+<ul class="checks"><li>Answering the complaint, even with a short note</li><li>Calling or writing to the person who filed it</li><li>Offering a refund or anything else to make it go away</li><li>Changing or adding to the file. Keep it exactly as it is.</li></ul>
+<p>When you are ready to work on the response, read <a class="more" href="how-to-respond-to-a-grievance.html">how to respond to a grievance</a>.</p></div>
+<div><h2>What we will cover on the call</h2>
+<ul class="checks"><li>Which stage you are in and the date that controls it</li><li>Which Rules of Professional Conduct are really at issue</li><li>What the panel will want to see, and what to leave out</li><li>Whether your malpractice policy asks you to give notice</li><li>Whether you need a lawyer for this, and what comes next if you do</li></ul></div>
+</div></section>
+<section class="band"><div class="wrap split center">
+<div>{PORTRAIT}</div>
+<div><h2>He has been on the other side of your letter.</h2>
+<p>For six years Rich Rochlin read complaints and responses on the Middlesex judicial district grievance panel and voted on probable cause. He has practiced in Connecticut for 26 years, much of it in the courtroom.</p>
+<p>Good lawyers get grieved. The first response matters because it is what the panel reads first.</p>
+<p class="note">Attorney Rochlin no longer serves on a panel, has no influence over any panel or committee, and does not represent lawyers in matters he heard.</p>
+<p><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a></p></div>
+</div></section>
+<section class="band stone"><div class="wrap" style="max-width:920px">
+<h2>Questions lawyers ask first</h2>
+{faq_html(LP_FAQ)}
+<p style="margin-top:32px">If this is weighing on you, Lawyers Concerned for Lawyers Connecticut is free and confidential: <a href="tel:+18004971422">1-800-497-1422</a>.</p>
+<p class="note" style="margin-top:32px">Sources: Connecticut Practice Book, official 2026 edition: <a href="{PB}148">section 2-32</a>, <a href="{PB}144">section 2-28</a>, <a href="{PB}153">section 2-35</a>, <a href="{PB}161">section 2-47</a>, and <a href="{PB}22">Rule 1.6 of the Rules of Professional Conduct</a>. Also checked against the <a href="https://www.jud.ct.gov/legalresources/Docs/LJDocs/Misc/2026/26/pblj_8752.pdf">Superior Court rule amendments effective January 1, 2027</a>, which do not change the provisions described here. Assistance program: <a href="https://www.jud.ct.gov/LCL.htm">Connecticut Judicial Branch</a>. Last checked December 25, 2026. This page is general information, not legal advice about your matter.</p>
+</div></section>'''
+page("just-grieved.html","Just Received a Connecticut Grievance? Call Before You Answer",
+ "Connecticut lawyers: which grievance letter did you get, and what is its deadline? Talk to a former Middlesex grievance panel member before you answer.",
+ "Just received a grievance", jg, landing=True)
+
 # ---------------- 404
 nf = head("Page not found","That page is not here","The page may have moved. Try one of these instead.") + f'''
 <section class="band"><div class="wrap"><ul class="checks" style="max-width:560px">{"".join(f'<li><a href="{h}">{t}</a></li>' for h,t in NAV)}</ul></div></section>'''
 page("404.html","Page not found | Rich Rochlin","The page you were looking for could not be found.","Page not found", nf)
 
 # ---------------- sitemap & robots
-urls = [DOMAIN+"/"] + [DOMAIN+"/"+h for h,_ in NAV[1:]]
+urls = [DOMAIN+"/"] + [DOMAIN+"/"+h for h,_ in NAV[1:]+LANDING]
 open(os.path.join(OUT,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n" for u in urls)+"</urlset>\n")
 open(os.path.join(OUT,"robots.txt"),"w").write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
 print("ok")
