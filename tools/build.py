@@ -5,6 +5,7 @@ NAME = "Rich Rochlin"
 FIRM = "Rich Rochlin Law Group, LLC"
 PHONE = "(860) 357-9158"
 PHONE_TEL = "+18603579158"
+EMAIL = "rich@richrochlinlaw.com"
 
 OFFICES_L = [("West Hartford","10 N Main St #3","West Hartford, CT 06107","(860) 357-9158","+18603579158"),
  ("Middletown","124 Washington Street, Suite 300","Middletown, CT 06457","(860) 357-9158","+18603579158"),
@@ -47,12 +48,12 @@ def page(fn, title, desc, h1crumb, body, schema=None, landing=False):
     menu_btn = '''<button class="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><i></i><i></i><i></i></button>''' if not landing else ""
     menu_js = '''<script>(()=>{const h=document.getElementById('top'),b=h.querySelector('.menu');b.addEventListener('click',()=>{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',o)});})();</script>''' if not landing else ""
     footer = f'''<footer><div class="wrap">
-<div><b class="f">{NAME}</b><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p><p>{FIRM}<br><a href="https://www.richrochlinlaw.com/" style="display:inline">richrochlinlaw.com</a></p></div>
+<div><b class="f">{NAME}</b><p>Defending Connecticut lawyers before grievance panels, the Statewide Grievance Committee and the Superior Court.</p><p>{FIRM}<br><a href="https://www.richrochlinlaw.com/" style="display:inline">richrochlinlaw.com</a><br><a href="mailto:{EMAIL}" style="display:inline">{EMAIL}</a></p></div>
 <div><h4>Defense</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[:4])}</div>
 <div><h4>Guides</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[4:7])}<h4 style="margin-top:28px">Firm</h4>{"".join(f'<a href="{h}">{t}</a>' for h,t in FOOTNAV[7:])}</div>
 <div><h4>Offices</h4>{offices}</div>
 {legal}
-</div></footer>''' if not landing else f'''<footer class="lp-foot"><div class="wrap"><p>{FIRM}, 10 N Main St #3, West Hartford, CT 06107. <a href="tel:{PHONE_TEL}">{PHONE}</a></p><p><a href="index.html">{DOMAIN.replace("https://www.","")}</a></p>{legal}</div></footer>'''
+</div></footer>''' if not landing else f'''<footer class="lp-foot"><div class="wrap"><p>{FIRM}, 10 N Main St #3, West Hartford, CT 06107. <a href="tel:{PHONE_TEL}">{PHONE}</a></p><p><a href="mailto:{EMAIL}">{EMAIL}</a></p><p><a href="index.html">{DOMAIN.replace("https://www.","")}</a></p>{legal}</div></footer>'''
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -139,7 +140,7 @@ FAQ = [
  ("Can a reprimand lead to a presentment?","Yes. Under the Practice Book, a lawyer who receives more than three reprimands within five years must be presented to the Superior Court. A lawyer who fails to meet a condition on time can also be brought before the court."),
  ("Why hire a lawyer who served on a grievance panel?","Having decided grievance complaints for six years, Rich Rochlin knows how panel members read a file, which responses persuade and which hurt. He has no influence over any panel or committee and does not take matters he heard. What he brings is judgment about how the process actually works."),
  ("Do I need a lawyer if I think the complaint is baseless?","Many baseless complaints are dismissed, but a dismissal is not automatic, and a poorly framed response can create problems the original complaint did not. A short consultation costs little compared with a finding of probable cause."),
- ("Is our conversation confidential?","Yes. Consultations about a grievance are confidential. Please do not send confidential details through the website form; use it only to ask for a call."),
+ ("Is our conversation confidential?","Yes. Consultations about a grievance are confidential. Please do not send confidential details by email; use it only to ask for a call."),
 ]
 
 def faq_html(items):
@@ -329,12 +330,12 @@ page("faq.html","Connecticut Attorney Grievance FAQ | Rich Rochlin",
  "FAQ", faqp, [faq_schema])
 
 # ---------------- Contact
-contact = head("Contact","Request a confidential consultation",f"Call {PHONE}, or request a call back and we will reach you, usually the same business day.") + f'''
+contact = head("Contact","Request a confidential consultation",f"Call {PHONE}, or email and we will call you back, usually the same business day.") + f'''
 <section class="band"><div class="wrap split wide"><div>
 <h2>Talk to Rich today</h2>
-<p>Please do not send details of the complaint online. We will discuss them by phone, where the conversation is confidential.</p>
-<p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:28px"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="https://intaker.com/richrochlin/main">Request a call back online</a></p>
-<p class="note">The online request goes to the Rich Rochlin Law Group intake team. Share only your name and number. Contacting this office does not create an attorney-client relationship.</p>
+<p>Please do not put details of the complaint in an email. We will discuss them by phone, where the conversation is confidential.</p>
+<p style="display:flex;flex-wrap:wrap;gap:14px;margin-top:28px"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="mailto:{EMAIL}">Email {EMAIL}</a></p>
+<p class="note">If you email, send only your name and number. Contacting this office does not create an attorney-client relationship.</p>
 </div><div class="panel"><p class="kicker">If you were just grieved</p>
 <ul class="checks"><li>Note your response deadline</li><li>Do not contact the complainant</li><li>Preserve the file, emails and billing records</li><li>Do not file a response before getting advice</li></ul></div></div>
 <div class="wrap" style="margin-top:72px"><p class="kicker">Offices</p>{OFFICE_CARDS}</div></section>'''
@@ -452,8 +453,8 @@ LP_FAQ = [
 jg = f'''<section class="lp-hero"><div class="wrap"><div>
 <h1>Just received a Connecticut grievance?</h1>
 <p class="lead">Talk to a lawyer before you answer it. Rich Rochlin sat on the Middlesex grievance panel for six years, reading responses like the one you are about to write. He now defends Connecticut lawyers.</p>
-<div class="lp-act"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="contact.html">Request a call back</a></div>
-<p class="note">The call is confidential. Please do not send details of the complaint online.</p>
+<div class="lp-act"><a class="btn" href="tel:{PHONE_TEL}">Call {PHONE}</a><a class="btn line" href="mailto:{EMAIL}">Email Rich</a></div>
+<p class="note">The call is confidential. If you email {EMAIL}, send only your name and number, not details of the complaint.</p>
 </div><div class="lp-clock"><b>30</b><p class="unit">days to respond</p><p>If a complaint was sent to a grievance panel, the time runs from the date the notice was mailed to you, not the date you opened it.</p><p>Find the mailing date before you call. <a href="{PB}148">Practice Book 2-32 (a) (1)</a></p></div>
 </div></section>
 <section class="band"><div class="wrap">
